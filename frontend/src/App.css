@@ -1,0 +1,106 @@
+.expense-app {
+  width: min(100% - 40px, 480px);
+  margin: 72px auto;
+  text-align: left;
+}
+
+.expense-app h1 {
+  margin: 0 0 28px;
+  font-size: 36px;
+  letter-spacing: -0.8px;
+}
+
+.total-expenses {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+  background: var(--accent-bg);
+}
+
+.total-expenses h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.total-expenses p {
+  font-weight: 600;
+}
+
+.expense-form {
+  display: grid;
+  gap: 10px;
+}
+
+.expense-form label {
+  color: var(--text-h);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.expense-form input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+  background: var(--bg);
+  font: inherit;
+}
+
+.expense-form input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-bg);
+}
+
+.expense-form button {
+  justify-self: start;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--accent);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.expense-form button:hover {
+  filter: brightness(0.92);
+}
+
+.expense-form button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.expense-list {
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.expense-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+}
+
+@media (max-width: 600px) {
+  .expense-app {
+    margin: 40px auto;
+  }
+}

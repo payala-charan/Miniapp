@@ -1,0 +1,25 @@
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
+
+# Local AI tooling state (not app source)
+.kiro/
+
+# Frontend (also covered by frontend/.gitignore)
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.log
+
+# Backend (also covered by backend/.gitignore)
+backend/tmp/
+backend/log/
+backend/storage/*
+!backend/storage/.keep
+backend/config/master.key
+backend/.env*
+
+# Misc
+*.sw?

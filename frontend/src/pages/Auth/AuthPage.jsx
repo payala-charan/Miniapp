@@ -1,0 +1,167 @@
+import { Lock, Mail, Moon, Sun, User } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Button from "../../components/common/Button";
+import GlassCard from "../../components/common/GlassCard";
+import Input from "../../components/common/Input";
+import { useAuth } from "../../hooks/useAuth";
+import { useTheme } from "../../hooks/useTheme";
+import { useToast } from "../../hooks/useToast";
+import "./Auth.css";
+
+export default function AuthPage() {
+  const [mode, setMode] = useState("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const { login, register } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setSubmitting(true);
+
+    try {
+      if (mode === "register") {
+        if (password !== passwordConfirmation) {
+          throw new Error("Passwords do not match");
+        }
+        await register({ name, email, password, passwordConfirmation });
+        toast.success("Account created! Welcome to Personal Tracker.");
+      } else {
+        await login({ email, password });
+        toast.success("Welcome back!");
+      }
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="ambient-backdrop" aria-hidden="true">
+        <div className="ambient-orb ambient-orb-1" />
+        <div className="ambient-orb ambient-orb-2" />
+        <div className="ambient-orb ambient-orb-3" />
+      </div>
+
+      <div className="auth-theme-toggle">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={toggleTheme}
+          aria-label="Toggle color theme"
+        >
+          {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+          {theme === "light" ? "Dark" : "Light"}
+        </Button>
+      </div>
+
+      <div className="auth-page">
+        <GlassCard variant="strong" className="auth-card animate-fade-in">
+          <div className="auth-header">
+            <div className="auth-logo">PT</div>
+            <h1 className="auth-title">Personal Tracker</h1>
+            <p className="auth-subtitle">
+              Finances, documents, notes & habits in one glass workspace
+            </p>
+          </div>
+
+          <div className="auth-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "login"}
+              className={`auth-tab ${mode === "login" ? "auth-tab--active" : ""}`}
+              onClick={() => {
+                setMode("login");
+                setError("");
+              }}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "register"}
+              className={`auth-tab ${
+                mode === "register" ? "auth-tab--active" : ""
+              }`}
+              onClick={() => {
+                setMode("register");
+                setError("");
+              }}
+            >
+              Create Account
+            </button>
+          </div>
+
+          <form className="auth-form" onSubmit={handleSubmit}>
+            {mode === "register" && (
+              <Input
+                label="Full Name"
+                type="text"
+                placeholder="e.g. Vignesh"
+                icon={<User size={16} />}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            )}
+
+            <Input
+              label="Email Address"
+              type="email"
+              placeholder="you@example.com"
+              icon={<Mail size={16} />}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <Input
+              label="Password"
+              type="password"
+              placeholder="At least 6 characters"
+              icon={<Lock size={16} />}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={6}
+              required
+            />
+
+            {mode === "register" && (
+              <Input
+                label="Confirm Password"
+                type="password"
+                placeholder="Re-enter password"
+                icon={<Lock size={16} />}
+                value={passwordConfirmation}
+                onChange={(e) => setPasswordConfirmation(e.target.value)}
+                minLength={6}
+                required
+              />
+            )}
+
+            {error && <div className="auth-error">{error}</div>}
+
+            <Button type="submit" size="lg" fullWidth loading={submitting}>
+              {mode === "login" ? "Sign In" : "Create Free Account"}
+            </Button>
+          </form>
+        </GlassCard>
+      </div>
+    </>
+  );
+}

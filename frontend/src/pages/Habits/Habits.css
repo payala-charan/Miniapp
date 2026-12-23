@@ -1,0 +1,233 @@
+.habits-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.habits-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Date Strip & Daily Progress */
+.habits-progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.day-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.day-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--glass-bg-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.day-chip:hover {
+  background: var(--glass-bg-strong);
+  transform: translateY(-1px);
+}
+
+.day-chip--active {
+  background: var(--accent-gradient-violet);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--shadow-glow);
+}
+
+.day-chip__weekday {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.day-chip__num {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.habit-progress-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--glass-bg-subtle);
+  overflow: hidden;
+  border: 1px solid var(--glass-border-subtle);
+}
+
+.habit-progress-bar__fill {
+  height: 100%;
+  background: var(--accent-gradient);
+  border-radius: var(--radius-full);
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Habit List Items */
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.habit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-subtle);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.habit-row--done {
+  border-color: rgba(16, 185, 129, 0.38);
+  background: var(--success-bg);
+}
+
+.habit-row__left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.habit-check-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 2px solid var(--input-border);
+  background: var(--glass-bg-strong);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.habit-check-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--success);
+}
+
+.habit-check-btn--done {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.habit-row__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.habit-row--done .habit-row__title {
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.habit-row__desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.habit-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.habit-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Weekday selector inside modal */
+.weekday-picker {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekday-pill {
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--input-border);
+  background: var(--glass-bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.weekday-pill--active {
+  background: var(--accent-gradient-violet);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.color-swatch--active {
+  border-color: var(--text-primary);
+  transform: scale(1.12);
+}
+
+@media (max-width: 960px) {
+  .habits-progress-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .habit-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .habit-row__actions {
+    justify-content: flex-end;
+  }
+}
