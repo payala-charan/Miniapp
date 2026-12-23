@@ -1,0 +1,16 @@
+# Render Blueprint: Rails API on the free plan.
+# The database is hosted on Neon, because Render's free Postgres is deleted after 30 days.
+services:
+  - type: web
+    name: miniapp-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL # Neon direct (non-pooled) connection string
+        sync: false
+      - key: FRONTEND_URL # Vercel URL, e.g. https://my-app.vercel.app
+        sync: false
+      - key: SECRET_KEY_BASE
+        generateValue: true

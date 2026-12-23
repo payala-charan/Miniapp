@@ -17,7 +17,8 @@ const api = axios.create({
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  timeout: 15000,
+  // Free backend hosting sleeps when idle and can take about a minute to wake up
+  timeout: 90000,
 });
 
 // Automatically attach the JWT token to every outgoing request

@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # Health check used by the hosting platform
+  get "up", to: "rails/health#show", as: :rails_health_check
+
   namespace :api do
     post "auth/register", to: "auth#register"
     post "auth/login", to: "auth#login"
