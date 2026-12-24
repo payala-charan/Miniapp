@@ -2,6 +2,13 @@ Rails.application.routes.draw do
   # Health check used by the hosting platform
   get "up", to: "rails/health#show", as: :rails_health_check
 
+  # Root URL: this is an API-only app, so return a small JSON status instead of
+  # a 404 RoutingError when someone (or a health check) visits "/".
+  root to: ->(_env) {
+    [ 200, { "content-type" => "application/json" },
+      [ { status: "ok", app: "Personal Tracker API" }.to_json ] ]
+  }
+
   namespace :api do
     post "auth/register", to: "auth#register"
     post "auth/login", to: "auth#login"
