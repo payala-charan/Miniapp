@@ -96,6 +96,8 @@ module Api
                 filename: download_name,
                 type: @document.file.content_type,
                 disposition: disposition
+    rescue ActiveStorage::FileNotFoundError
+      render json: { error: "File is no longer available in storage. Please re-upload it." }, status: :not_found
     end
 
     private

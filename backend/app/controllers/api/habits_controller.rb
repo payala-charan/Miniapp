@@ -111,6 +111,8 @@ module Api
                 filename: completion.proof_photo.filename.to_s,
                 type: completion.proof_photo.content_type,
                 disposition: "inline"
+    rescue ActiveStorage::FileNotFoundError
+      render json: { error: "Proof photo is no longer available in storage. Please re-upload it." }, status: :not_found
     end
 
     def analytics
