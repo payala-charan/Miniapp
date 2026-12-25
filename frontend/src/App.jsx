@@ -1,5 +1,11 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import ToastContainer from "./components/common/ToastContainer";
 import AppLayout from "./components/layout/AppLayout";
 import { AuthProvider } from "./context/AuthContext";
@@ -7,6 +13,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import { useAuth } from "./hooks/useAuth";
 
+const LandingPage = lazy(() => import("./pages/Landing/LandingPage"));
 const AuthPage = lazy(() => import("./pages/Auth/AuthPage"));
 const DashboardPage = lazy(() => import("./pages/Dashboard/DashboardPage"));
 const ExpensesPage = lazy(() => import("./pages/Expenses/ExpensesPage"));
@@ -36,12 +43,16 @@ function PageLoader() {
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, initializing } = useAuth();
+  const { pathname } = useLocation();
 
   if (initializing) {
     return <PageLoader />;
   }
 
-  return isAuthenticated ? children : <Navigate to="/auth" replace />;
+  if (isAuthenticated) return children;
+
+  // Signed-out visitors see the landing page at "/"; other pages ask them to log in
+  return pathname === "/" ? <LandingPage /> : <Navigate to="/auth" replace />;
 }
 
 function PublicOnlyRoute({ children }) {

@@ -1,6 +1,6 @@
 import { Lock, Mail, Moon, Sun, User } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../components/common/Button";
 import GlassCard from "../../components/common/GlassCard";
 import Input from "../../components/common/Input";
@@ -10,7 +10,10 @@ import { useToast } from "../../hooks/useToast";
 import "./Auth.css";
 
 export default function AuthPage() {
-  const [mode, setMode] = useState("login");
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState(() =>
+    searchParams.get("mode") === "register" ? "register" : "login"
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,7 +74,9 @@ export default function AuthPage() {
       <div className="auth-page">
         <GlassCard variant="strong" className="auth-card animate-fade-in">
           <div className="auth-header">
-            <div className="auth-logo">PT</div>
+            <Link to="/" className="auth-logo" aria-label="Back to home">
+              PT
+            </Link>
             <h1 className="auth-title">Personal Tracker</h1>
             <p className="auth-subtitle">
               Finances, documents, notes & habits in one glass workspace
