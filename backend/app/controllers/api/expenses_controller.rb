@@ -9,6 +9,7 @@ module Api
     before_action :set_expense, only: %i[show update destroy]
 
     def index
+      @account.post_due_recurring!
       scope = filtered_scope
 
       page = [params.fetch(:page, 1).to_i, 1].max
@@ -37,6 +38,7 @@ module Api
     end
 
     def export
+      @account.post_due_recurring!
       records = filtered_scope.to_a
       format_type = params[:format_type].to_s.downcase
       safe_account = @account.name.parameterize.presence || "account"
@@ -70,7 +72,8 @@ module Api
         render json: {
           expense: expense.as_api_json,
           summary: @account.financial_summary,
-          threshold_alert: @account.evaluate_threshold_alert!(record_notification: true)
+          threshold_alert: @account.evaluate_threshold_alert!(record_notification: true),
+          budget_alert: @account.budget_alert_for(expense)
         }, status: :created
       else
         render json: { errors: expense.errors.full_messages }, status: :unprocessable_entity
@@ -82,7 +85,8 @@ module Api
         render json: {
           expense: @expense.as_api_json,
           summary: @account.financial_summary,
-          threshold_alert: @account.evaluate_threshold_alert!(record_notification: true)
+          threshold_alert: @account.evaluate_threshold_alert!(record_notification: true),
+          budget_alert: budget_inputs_changed? ? @account.budget_alert_for(@expense) : nil
         }, status: :ok
       else
         render json: { errors: @expense.errors.full_messages }, status: :unprocessable_entity
@@ -116,6 +120,10 @@ module Api
 
     def set_expense
       @expense = @account.expenses.find(params[:id])
+    end
+
+    def budget_inputs_changed?
+      (@expense.saved_changes.keys & %w[amount category transaction_type transaction_date]).any?
     end
 
     def ensure_can_edit!

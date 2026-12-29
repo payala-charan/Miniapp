@@ -48,7 +48,7 @@ export default function DocumentsPage() {
   const [reloadTick, setReloadTick] = useState(0);
 
   // Upload Modal
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(() => searchParams.has("new"));
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadTitle, setUploadTitle] = useState("");
   const [uploadCategory, setUploadCategory] = useState(DOCUMENT_CATEGORIES[0]);

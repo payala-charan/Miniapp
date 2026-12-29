@@ -9,6 +9,8 @@ module Api
                   current_user.accounts.order(:id).first
                 end
 
+      account&.post_due_recurring!
+
       summary = account ? account.financial_summary : {
         total_income: 0.0,
         total_expenses: 0.0,

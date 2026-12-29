@@ -172,7 +172,9 @@ module Api
                    current_user.accounts.order(:id).first
                  end
 
-      render json: { error: "Account not found" }, status: :forbidden unless @account
+      return render json: { error: "Account not found" }, status: :forbidden unless @account
+
+      @account.post_due_recurring!
     end
 
     def build_buckets(period)

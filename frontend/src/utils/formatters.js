@@ -22,6 +22,13 @@ export function formatDate(dateInput) {
   }).format(date);
 }
 
+// YYYY-MM-DD in the user's own timezone (toISOString would give the UTC day).
+export function toIsoDate(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 export function formatTodayLabel() {
   return new Intl.DateTimeFormat("en-IN", {
     weekday: "short",

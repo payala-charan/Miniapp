@@ -11,6 +11,8 @@ export const NOTE_CATEGORIES = [
   "General",
 ];
 
+export const NOTE_COLORS = ["default", "red", "amber", "green", "blue", "purple"];
+
 export const noteService = {
   async list(params = {}) {
     const cleanParams = Object.fromEntries(

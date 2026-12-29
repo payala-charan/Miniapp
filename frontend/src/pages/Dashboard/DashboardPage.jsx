@@ -25,6 +25,7 @@ import EmptyState from "../../components/common/EmptyState";
 import GlassCard from "../../components/common/GlassCard";
 import Skeleton from "../../components/common/Skeleton";
 import { useAuth } from "../../hooks/useAuth";
+import { useDataChanged } from "../../hooks/useDataChanged";
 import { dashboardService } from "../../services/dashboardService";
 import { expenseService } from "../../services/expenseService";
 import {
@@ -53,6 +54,8 @@ export default function DashboardPage() {
     setError("");
     setRefreshTick((t) => t + 1);
   }, []);
+
+  useDataChanged(() => setRefreshTick((t) => t + 1));
 
   useEffect(() => {
     let active = true;
@@ -405,8 +408,8 @@ export default function DashboardPage() {
       {/* Main Split: Left (Analytics + Recent Transactions) | Right (Interactive Calendar) */}
       <section className="dashboard__main-grid">
         <div className="dashboard__left-col">
-          <ExpenseCharts accountId={activeAccountId} compact />
-          <PeriodComparisonCard accountId={activeAccountId} />
+          <ExpenseCharts key={`charts-${refreshTick}`} accountId={activeAccountId} compact />
+          <PeriodComparisonCard key={`compare-${refreshTick}`} accountId={activeAccountId} />
 
           <GlassCard>
             <div className="section-header">

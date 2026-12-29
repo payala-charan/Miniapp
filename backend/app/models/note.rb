@@ -1,6 +1,9 @@
 class Note < ApplicationRecord
+  COLORS = %w[default red amber green blue purple].freeze
+
   belongs_to :user
 
+  validates :color, inclusion: { in: COLORS }
   validates :title, presence: true, length: { maximum: 160 }
   validates :content, presence: true
   validates :category, presence: true, length: { maximum: 60 }
@@ -21,6 +24,7 @@ class Note < ApplicationRecord
       content: content,
       category: category,
       pinned: pinned,
+      color: color,
       created_at: created_at,
       updated_at: updated_at
     }

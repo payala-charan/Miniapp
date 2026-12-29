@@ -65,6 +65,13 @@ export const habitService = {
     return data;
   },
 
+  async getHeatmap(habitId) {
+    const { data } = await api.get("/habits/heatmap", {
+      params: habitId ? { habit_id: habitId } : {},
+    });
+    return data;
+  },
+
   async fetchProofPhotoUrl(habitId, date) {
     const response = await api.get(`/habits/${habitId}/proof_photo`, {
       params: { date },

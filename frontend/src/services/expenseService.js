@@ -12,6 +12,7 @@ export const EXPENSE_CATEGORIES = [
   "Education",
   "Travel",
   "Subscriptions",
+  "Investments",
   "General",
 ];
 

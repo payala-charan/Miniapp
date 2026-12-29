@@ -5,6 +5,8 @@ class Account < ApplicationRecord
   has_many :account_memberships, dependent: :destroy
   has_many :members, through: :account_memberships, source: :user
   has_many :expenses, dependent: :destroy
+  has_many :recurring_transactions, dependent: :destroy
+  has_many :budgets, dependent: :destroy
   has_one :balance_threshold, dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 100 }
@@ -20,6 +22,33 @@ class Account < ApplicationRecord
 
   def owned_by?(user)
     role_for(user) == "owner"
+  end
+
+  # Called whenever an account's money data is read, so schedules catch up
+  # without needing a background worker.
+  def post_due_recurring!
+    recurring_transactions.due.find_each(&:post_due!)
+  end
+
+  # Returns an alert only when this expense pushes its budget into a worse state.
+  def budget_alert_for(expense)
+    return unless expense.transaction_type == "expense"
+    return unless expense.transaction_date.between?(Date.current.beginning_of_month, Date.current.end_of_month)
+
+    budget = budgets.find_by(category: expense.category)
+    return unless budget
+
+    spent = Budget.month_spending(self).fetch(budget.category, 0)
+    status = budget.status_for(spent)
+    return if status == "ok" || status == budget.status_for(spent - expense.amount)
+
+    details = budget.as_api_json(spent)
+    message = if status == "over"
+                "#{budget.category} has used its full monthly budget (#{details[:percent].round}%)."
+              else
+                "#{budget.category} has used #{details[:percent].round}% of its monthly budget."
+              end
+    details.merge(message: message)
   end
 
   def financial_summary

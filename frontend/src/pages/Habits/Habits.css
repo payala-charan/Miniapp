@@ -198,6 +198,7 @@
 
 .color-swatches {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -229,5 +230,118 @@
 
   .habit-row__actions {
     justify-content: flex-end;
+  }
+}
+
+/* Yearly heatmap */
+.heatmap {
+  --cell: 13px;
+  --gap: 3px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  overscroll-behavior-x: contain;
+}
+
+.heatmap__months {
+  display: grid;
+  grid-template-columns: repeat(53, var(--cell));
+  gap: var(--gap);
+  height: 18px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.heatmap__months span {
+  grid-row: 1;
+}
+
+.heatmap__grid {
+  width: max-content;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
+  cursor: pointer;
+}
+
+.heatmap__day {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.24);
+}
+
+.heatmap .heatmap__day {
+  width: var(--cell);
+  height: var(--cell);
+}
+
+.heatmap__day--1 {
+  background: rgba(16, 185, 129, 0.35);
+}
+
+.heatmap__day--2 {
+  background: rgba(16, 185, 129, 0.55);
+}
+
+.heatmap__day--3 {
+  background: rgba(16, 185, 129, 0.78);
+}
+
+.heatmap__day--4 {
+  background: #059669;
+}
+
+.heatmap__day--selected {
+  outline: 2px solid var(--primary);
+}
+
+.heatmap__footer,
+.heatmap__legend {
+  display: flex;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.heatmap__footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.heatmap__legend {
+  gap: 4px;
+}
+
+.heatmap__select {
+  width: auto;
+  max-width: 220px;
+  padding: 8px 12px;
+}
+
+@media (max-width: 640px) {
+  .heatmap {
+    --cell: 17px;
+  }
+
+  .heatmap__select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .day-strip {
+    gap: 5px;
+  }
+
+  .day-chip {
+    padding: 9px 2px;
+  }
+
+  .habit-check-btn {
+    width: 44px;
+    height: 44px;
   }
 }
