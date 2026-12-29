@@ -11,8 +11,11 @@ import {
   Pencil,
   PiggyBank,
   Plus,
+  Repeat,
   RotateCcw,
   Search,
+  SlidersHorizontal,
+  Target,
   Trash2,
   TrendingDown,
   TrendingUp,
@@ -31,6 +34,7 @@ import GlassCard from "../../components/common/GlassCard";
 import Input from "../../components/common/Input";
 import Skeleton from "../../components/common/Skeleton";
 import { useAuth } from "../../hooks/useAuth";
+import { emitDataChanged, useDataChanged } from "../../hooks/useDataChanged";
 import { useToast } from "../../hooks/useToast";
 import { analyticsService } from "../../services/analyticsService";
 import {
@@ -38,10 +42,20 @@ import {
   expenseService,
 } from "../../services/expenseService";
 import { formatDate, formatINR } from "../../utils/formatters";
+import { showTransactionAlerts } from "../../utils/transactionAlerts";
+import BudgetsView from "./BudgetsView";
+import RecurringView from "./RecurringView";
 import SharedAccountsModal from "./SharedAccountsModal";
 import ThresholdModal from "./ThresholdModal";
 import TransactionFormModal from "./TransactionFormModal";
 import "./Expenses.css";
+
+const VIEWS = [
+  { id: "transactions", label: "Transactions", icon: List },
+  { id: "budgets", label: "Budgets", icon: Target },
+  { id: "recurring", label: "Recurring", icon: Repeat },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
+];
 
 export default function ExpensesPage() {
   const { accounts, activeAccountId, setActiveAccountId } = useAuth();
@@ -89,12 +103,20 @@ export default function ExpensesPage() {
   const [deleting, setDeleting] = useState(false);
   const [thresholdOpen, setThresholdOpen] = useState(false);
   const [sharingOpen, setSharingOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("transactions");
+  const [activeTab, setActiveTab] = useState(() => {
+    const view = searchParams.get("view");
+    return VIEWS.some((item) => item.id === view) ? view : "transactions";
+  });
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [exporting, setExporting] = useState("");
 
   const activeAccount =
     accounts.find((acc) => acc.id === activeAccountId) || accounts[0];
   const canEdit = (accountMeta?.role || activeAccount?.role || "owner") !== "viewer";
+
+  const activeFilterCount = [typeFilter, categoryFilter, startDate, endDate].filter(Boolean).length;
+
+  useDataChanged(() => setReloadTick((t) => t + 1));
 
   useEffect(() => {
     if (!activeAccountId) return;
@@ -197,15 +219,13 @@ export default function ExpensesPage() {
       if (res.summary) setSummary(res.summary);
       if (res.threshold_alert !== undefined) {
         setThresholdAlert(res.threshold_alert);
-        if (res.threshold_alert?.triggered && res.threshold_alert?.should_notify) {
-          toast.warning(res.threshold_alert.message, 6000);
-        }
       }
+      showTransactionAlerts(toast, res);
 
       setFormOpen(false);
       setEditingTx(null);
       setLoading(true);
-      setReloadTick((t) => t + 1);
+      emitDataChanged();
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -225,7 +245,7 @@ export default function ExpensesPage() {
       toast.success("Transaction deleted");
       setDeleteTarget(null);
       setLoading(true);
-      setReloadTick((t) => t + 1);
+      emitDataChanged();
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -319,35 +339,27 @@ export default function ExpensesPage() {
           ))}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+        <div className="account-bar__views">
           {!canEdit && (
             <Badge variant="warning">View-only access on this account</Badge>
           )}
           <div className="view-tabs" role="tablist" aria-label="Money tracker view">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "transactions"}
-              className={`view-tab ${
-                activeTab === "transactions" ? "view-tab--active" : ""
-              }`}
-              onClick={() => setActiveTab("transactions")}
-            >
-              <List size={14} />
-              Transactions
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "analytics"}
-              className={`view-tab ${
-                activeTab === "analytics" ? "view-tab--active" : ""
-              }`}
-              onClick={() => setActiveTab("analytics")}
-            >
-              <BarChart3 size={14} />
-              Analytics
-            </button>
+            {VIEWS.map((view) => {
+              const Icon = view.icon;
+              return (
+                <button
+                  key={view.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === view.id}
+                  className={`view-tab ${activeTab === view.id ? "view-tab--active" : ""}`}
+                  onClick={() => setActiveTab(view.id)}
+                >
+                  <Icon size={14} />
+                  {view.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -463,8 +475,9 @@ export default function ExpensesPage() {
       </section>
 
       {/* Search & Filter Bar */}
+      {(activeTab === "transactions" || activeTab === "analytics") && (
       <GlassCard padding="sm">
-        <div className="filter-grid">
+        <div className={`filter-grid ${filtersOpen ? "filter-grid--open" : ""}`}>
           <Input
             label="Search"
             placeholder="Title, description, category..."
@@ -476,6 +489,17 @@ export default function ExpensesPage() {
               setLoading(true);
             }}
           />
+
+          <Button
+            variant="secondary"
+            className="filter-toggle"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((prev) => !prev)}
+          >
+            <SlidersHorizontal size={15} />
+            {filtersOpen ? "Hide filters" : "Filters"}
+            {activeFilterCount > 0 && ` (${activeFilterCount})`}
+          </Button>
 
           <div className="field">
             <label className="field__label" htmlFor="filter-type">
@@ -553,10 +577,16 @@ export default function ExpensesPage() {
           </Button>
         </div>
       </GlassCard>
+      )}
 
-      {/* Transactions List OR Analytics Suite */}
-      {activeTab === "analytics" ? (
+      {/* Active view */}
+      {activeTab === "budgets" ? (
+        <BudgetsView key={activeAccountId} accountId={activeAccountId} canEdit={canEdit} />
+      ) : activeTab === "recurring" ? (
+        <RecurringView key={activeAccountId} accountId={activeAccountId} canEdit={canEdit} />
+      ) : activeTab === "analytics" ? (
         <ExpenseCharts
+          key={reloadTick}
           accountId={activeAccountId}
           filters={{
             category: categoryFilter,
@@ -643,6 +673,11 @@ export default function ExpensesPage() {
                             {tx.category}
                           </Badge>
                           <span>{formatDate(tx.transaction_date)}</span>
+                          {tx.recurring && (
+                            <Badge variant="info">
+                              <Repeat size={11} /> Auto
+                            </Badge>
+                          )}
                           {tx.created_by && <span>• by {tx.created_by}</span>}
                         </div>
                       </div>

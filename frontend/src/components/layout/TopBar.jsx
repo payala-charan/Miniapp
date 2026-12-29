@@ -1,34 +1,16 @@
-import { Bell, LogOut, Menu, Moon, Search, Sun } from "lucide-react";
-import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { LogOut, Menu, Moon, Search, Sun } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
-import { useToast } from "../../hooks/useToast";
 import { getInitials } from "../../utils/formatters";
 import GemstonePicker from "./GemstonePicker";
+import RemindersBell from "./RemindersBell";
 import "./Layout.css";
 
-export default function TopBar({ onOpenMobileDrawer }) {
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘ K" : "Ctrl K";
+
+export default function TopBar({ onOpenMobileDrawer, onOpenSearch }) {
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
-  const { toast } = useToast();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [query, setQuery] = useState("");
-
-  const handleGlobalSearch = (event) => {
-    event.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) return;
-
-    const targetPath = ["/expenses", "/documents", "/notes"].includes(
-      location.pathname
-    )
-      ? location.pathname
-      : "/expenses";
-
-    navigate(`${targetPath}?search=${encodeURIComponent(trimmed)}`);
-  };
 
   return (
     <header className="topbar">
@@ -42,17 +24,16 @@ export default function TopBar({ onOpenMobileDrawer }) {
           <Menu size={20} />
         </button>
 
-        <form className="topbar__search" onSubmit={handleGlobalSearch}>
-          <Search size={16} className="topbar__search-icon" />
-          <input
-            type="search"
-            className="topbar__search-input"
-            placeholder="Search transactions, documents, notes... (Enter)"
-            aria-label="Global search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </form>
+        <button
+          type="button"
+          className="topbar__search-btn"
+          onClick={onOpenSearch}
+          aria-label="Search and quick add"
+        >
+          <Search size={16} />
+          <span>Search or quick add...</span>
+          <kbd>{SHORTCUT}</kbd>
+        </button>
       </div>
 
       <div className="topbar__actions">
@@ -83,18 +64,7 @@ export default function TopBar({ onOpenMobileDrawer }) {
           </button>
         </div>
 
-        <button
-          type="button"
-          className="topbar__icon-btn"
-          aria-label="Notifications"
-          title="Notifications"
-          onClick={() => {
-            navigate("/expenses");
-            toast.info("Manage low-balance alerts from Money Tracker → Balance Alert.");
-          }}
-        >
-          <Bell size={17} />
-        </button>
+        <RemindersBell />
 
         <div className="topbar__user">
           <span className="topbar__avatar" aria-hidden="true">
@@ -105,7 +75,7 @@ export default function TopBar({ onOpenMobileDrawer }) {
 
         <button
           type="button"
-          className="topbar__icon-btn"
+          className="topbar__icon-btn topbar__signout"
           aria-label="Sign out"
           title="Sign out"
           onClick={logout}

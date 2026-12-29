@@ -115,6 +115,30 @@ module Api
       render json: { error: "Proof photo is no longer available in storage. Please re-upload it." }, status: :not_found
     end
 
+    # One entry per day for the past year: habits done vs habits scheduled.
+    def heatmap
+      today = Date.current
+      range = (today - 364.days)..today
+      habits = current_user.habits
+      habits = habits.where(id: params[:habit_id]) if params[:habit_id].present?
+      habits = habits.to_a
+
+      completed = current_user.habit_completions
+                              .where(completed_on: range, habit_id: habits.map(&:id))
+                              .group(:completed_on)
+                              .count
+      days = range.map do |day|
+        scheduled = habits.count { |h| h.created_at.to_date <= day && h.scheduled_on?(day) }
+        { date: day, completed: completed.fetch(day, 0), scheduled: scheduled }
+      end
+
+      render json: {
+        days: days,
+        total_completed: completed.values.sum,
+        active_days: completed.size
+      }, status: :ok
+    end
+
     def analytics
       habits = current_user.habits.to_a
       today = Date.current

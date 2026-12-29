@@ -7,18 +7,17 @@ import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
 } from "../../services/expenseService";
+import { toIsoDate } from "../../utils/formatters";
 import "./Expenses.css";
-
-function getTodayIso() {
-  return new Date().toISOString().slice(0, 10);
-}
 
 export default function TransactionFormModal({
   isOpen,
   onClose,
   onSave,
   initialTransaction = null,
+  initialValues = {},
   defaultType = "expense",
+  accountName,
   submitting = false,
 }) {
   const isEditing = Boolean(initialTransaction);
@@ -26,19 +25,20 @@ export default function TransactionFormModal({
 
   const [transactionType, setTransactionType] = useState(initialType);
   const [title, setTitle] = useState(
-    initialTransaction?.title || initialTransaction?.name || ""
+    initialTransaction?.title || initialTransaction?.name || initialValues.title || ""
   );
   const [amount, setAmount] = useState(
-    initialTransaction ? String(initialTransaction.amount) : ""
+    initialTransaction ? String(initialTransaction.amount) : initialValues.amount || ""
   );
   const [category, setCategory] = useState(
     initialTransaction?.category ||
+      initialValues.category ||
       (initialType === "income"
         ? INCOME_CATEGORIES[0]
         : EXPENSE_CATEGORIES[0])
   );
   const [transactionDate, setTransactionDate] = useState(
-    initialTransaction?.transaction_date || getTodayIso()
+    initialTransaction?.transaction_date || toIsoDate()
   );
   const [description, setDescription] = useState(
     initialTransaction?.description || ""
@@ -84,6 +84,12 @@ export default function TransactionFormModal({
         onSubmit={handleSubmit}
         style={{ display: "flex", flexDirection: "column", gap: "14px" }}
       >
+        {accountName && (
+          <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
+            Saving to <strong>{accountName}</strong>
+          </p>
+        )}
+
         <div className="type-toggle" role="group" aria-label="Transaction type">
           <button
             type="button"
@@ -130,12 +136,14 @@ export default function TransactionFormModal({
           <Input
             label="Amount (₹)"
             type="number"
+            inputMode="decimal"
             min="0.01"
             step="0.01"
             placeholder="0.00"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             required
+            autoFocus={!isEditing && !initialValues.amount}
           />
           <Input
             label="Date"

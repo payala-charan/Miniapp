@@ -20,6 +20,7 @@ import Skeleton from "../../components/common/Skeleton";
 import { useToast } from "../../hooks/useToast";
 import { habitService } from "../../services/habitService";
 import { formatDate } from "../../utils/formatters";
+import HabitHeatmap from "./HabitHeatmap";
 
 function HabitTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -175,6 +176,8 @@ export default function HabitAnalyticsView() {
           </div>
         </GlassCard>
       </section>
+
+      <HabitHeatmap />
 
       <div className="analytics-grid">
         <GlassCard>

@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
@@ -18,22 +19,16 @@ import GlassCard from "../../components/common/GlassCard";
 import Input from "../../components/common/Input";
 import Modal from "../../components/common/Modal";
 import Skeleton from "../../components/common/Skeleton";
+import { emitDataChanged, useDataChanged } from "../../hooks/useDataChanged";
 import { useToast } from "../../hooks/useToast";
 import {
   HABIT_COLORS,
   habitService,
   WEEKDAYS,
 } from "../../services/habitService";
-import { formatDate } from "../../utils/formatters";
+import { formatDate, toIsoDate } from "../../utils/formatters";
 import HabitAnalyticsView from "./HabitAnalyticsView";
 import "./Habits.css";
-
-function toIsoDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 function buildLastSevenDays() {
   const today = new Date();
@@ -50,6 +45,7 @@ function buildLastSevenDays() {
 
 export default function HabitsPage() {
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
   const sevenDays = buildLastSevenDays();
 
   const [selectedDate, setSelectedDate] = useState(() => toIsoDate(new Date()));
@@ -65,7 +61,7 @@ export default function HabitsPage() {
   const [reloadTick, setReloadTick] = useState(0);
 
   // Create / Edit Habit Modal
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(() => searchParams.has("new"));
   const [editingHabit, setEditingHabit] = useState(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -84,6 +80,8 @@ export default function HabitsPage() {
   const [photoPreview, setPhotoPreview] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  useDataChanged(() => setReloadTick((t) => t + 1));
 
   useEffect(() => {
     let active = true;
@@ -161,7 +159,7 @@ export default function HabitsPage() {
       }
       setFormOpen(false);
       setLoading(true);
-      setReloadTick((t) => t + 1);
+      emitDataChanged();
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -178,7 +176,7 @@ export default function HabitsPage() {
         await habitService.complete(habit.id, { completed_on: selectedDate });
         toast.success(`Completed "${habit.name}"!`);
       }
-      setReloadTick((t) => t + 1);
+      emitDataChanged();
     } catch (err) {
       toast.error(err.message);
     }
@@ -202,7 +200,7 @@ export default function HabitsPage() {
       });
       toast.success(`Logged completion for "${checkInHabit.name}"`);
       setCheckInHabit(null);
-      setReloadTick((t) => t + 1);
+      emitDataChanged();
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -226,7 +224,7 @@ export default function HabitsPage() {
       await habitService.remove(deleteTarget.id);
       toast.success("Habit deleted");
       setDeleteTarget(null);
-      setReloadTick((t) => t + 1);
+      emitDataChanged();
     } catch (err) {
       toast.error(err.message);
     } finally {

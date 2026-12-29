@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import MobileNav from "./MobileNav";
+import QuickActions from "./QuickActions";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
+import "../analytics/Analytics.css";
 import "./Layout.css";
 
 export default function AppLayout() {
+  const { pathname, state } = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [palette, setPalette] = useState(null);
 
   return (
     <>
@@ -24,8 +28,14 @@ export default function AppLayout() {
         />
 
         <div className="main-area">
-          <TopBar onOpenMobileDrawer={() => setMobileDrawerOpen(true)} />
-          <main className="page-content animate-fade-in">
+          <TopBar
+            onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+            onOpenSearch={() => setPalette("search")}
+          />
+          <main
+            key={`${pathname}-${state?.nonce ?? ""}`}
+            className="page-content animate-fade-in"
+          >
             <Outlet />
           </main>
         </div>
@@ -35,6 +45,7 @@ export default function AppLayout() {
         drawerOpen={mobileDrawerOpen}
         onCloseDrawer={() => setMobileDrawerOpen(false)}
       />
+      <QuickActions palette={palette} setPalette={setPalette} />
     </>
   );
 }

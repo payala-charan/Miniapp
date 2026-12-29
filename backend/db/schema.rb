@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_20_131501) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -73,6 +73,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_20_131501) do
     t.index ["account_id"], name: "index_balance_thresholds_on_account_id", unique: true
   end
 
+  create_table "budgets", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "category", null: false
+    t.decimal "monthly_limit", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "category"], name: "index_budgets_on_account_id_and_category", unique: true
+  end
+
   create_table "documents", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "title", null: false
@@ -96,10 +105,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_20_131501) do
     t.bigint "user_id"
     t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.datetime "updated_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.bigint "recurring_transaction_id"
+    t.date "recurring_on"
     t.index ["account_id", "category"], name: "index_expenses_on_account_id_and_category"
     t.index ["account_id", "transaction_date"], name: "index_expenses_on_account_id_and_transaction_date"
     t.index ["account_id", "transaction_type"], name: "index_expenses_on_account_id_and_transaction_type"
     t.index ["account_id"], name: "index_expenses_on_account_id"
+    t.index ["recurring_transaction_id", "recurring_on"], name: "index_expenses_on_recurring_transaction_id_and_recurring_on", unique: true
     t.index ["user_id"], name: "index_expenses_on_user_id"
   end
 
@@ -137,9 +149,31 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_20_131501) do
     t.boolean "pinned", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "color", default: "default", null: false
     t.index ["user_id", "category"], name: "index_notes_on_user_id_and_category"
     t.index ["user_id", "pinned", "updated_at"], name: "index_notes_on_user_id_and_pinned_and_updated_at"
     t.index ["user_id"], name: "index_notes_on_user_id"
+  end
+
+  create_table "recurring_transactions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "name", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "transaction_type", default: "expense", null: false
+    t.string "category", default: "General", null: false
+    t.text "description"
+    t.string "frequency", default: "monthly", null: false
+    t.date "start_date", null: false
+    t.date "end_date"
+    t.date "next_run_on", null: false
+    t.date "last_run_on"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "active", "next_run_on"], name: "idx_on_account_id_active_next_run_on_998425029a"
+    t.index ["account_id"], name: "index_recurring_transactions_on_account_id"
+    t.index ["user_id"], name: "index_recurring_transactions_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -158,11 +192,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_20_131501) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "balance_thresholds", "accounts"
+  add_foreign_key "budgets", "accounts"
   add_foreign_key "documents", "users"
   add_foreign_key "expenses", "accounts"
+  add_foreign_key "expenses", "recurring_transactions", on_delete: :nullify
   add_foreign_key "expenses", "users"
   add_foreign_key "habit_completions", "habits"
   add_foreign_key "habit_completions", "users"
   add_foreign_key "habits", "users"
   add_foreign_key "notes", "users"
+  add_foreign_key "recurring_transactions", "accounts"
+  add_foreign_key "recurring_transactions", "users"
 end

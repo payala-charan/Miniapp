@@ -15,6 +15,8 @@ Rails.application.routes.draw do
     get "auth/me", to: "auth#me"
 
     get "dashboard", to: "dashboard#show"
+    get "reminders", to: "reminders#show"
+    get "search", to: "search#show"
     get "analytics/expenses", to: "analytics#expenses"
     get "analytics/compare", to: "analytics#compare"
 
@@ -35,6 +37,7 @@ Rails.application.routes.draw do
     resources :habits, only: %i[index show create update destroy] do
       collection do
         get :analytics
+        get :heatmap
       end
       member do
         post :complete
@@ -49,6 +52,9 @@ Rails.application.routes.draw do
         patch "members/:user_id", action: :update_member
         delete "members/:user_id", action: :remove_member
       end
+
+      resources :recurring_transactions, only: %i[index create update destroy]
+      resources :budgets, only: %i[index create update destroy]
 
       resource :balance_threshold, only: [:show] do
         put :upsert, path: ""

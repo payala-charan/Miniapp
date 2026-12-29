@@ -1,5 +1,6 @@
 import {
   FileText,
+  ListChecks,
   Pencil,
   Pin,
   PinOff,
@@ -7,7 +8,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
@@ -17,24 +18,39 @@ import GlassCard from "../../components/common/GlassCard";
 import Input from "../../components/common/Input";
 import Modal from "../../components/common/Modal";
 import Skeleton from "../../components/common/Skeleton";
+import { useDataChanged } from "../../hooks/useDataChanged";
 import { useToast } from "../../hooks/useToast";
 import { NOTE_CATEGORIES, noteService } from "../../services/noteService";
+import { checklistProgress, toggleChecklistLine } from "../../utils/checklist";
 import { formatDate } from "../../utils/formatters";
+import Markdown from "./Markdown";
+import NoteFormModal from "./NoteFormModal";
 import "./Notes.css";
 
-function NoteCard({ note, onTogglePin, onEdit, onDelete }) {
+function NoteCard({ note, onOpen, onToggleItem, onTogglePin, onEdit, onDelete }) {
+  const progress = checklistProgress(note.content);
+
   return (
     <GlassCard
       interactive
-      className={`note-card ${note.pinned ? "note-card--pinned" : ""}`}
+      className={`note-card note-card--${note.color} ${note.pinned ? "note-card--pinned" : ""}`}
     >
       <div className="note-card__top">
         <div style={{ display: "grid", gap: "6px", minWidth: 0 }}>
-          <h3 className="note-card__title">{note.title}</h3>
-          <div>
+          <h3 className="note-card__title">
+            <button type="button" onClick={() => onOpen(note)}>
+              {note.title}
+            </button>
+          </h3>
+          <div className="note-card__badges">
             <Badge variant={note.pinned ? "purple" : "neutral"}>
               {note.category}
             </Badge>
+            {progress.total > 0 && (
+              <Badge variant={progress.done === progress.total ? "success" : "info"}>
+                <ListChecks size={12} /> {progress.done}/{progress.total}
+              </Badge>
+            )}
           </div>
         </div>
 
@@ -51,7 +67,15 @@ function NoteCard({ note, onTogglePin, onEdit, onDelete }) {
         </button>
       </div>
 
-      <p className="note-card__content">{note.content}</p>
+      <div
+        className="note-card__content"
+        onClick={(e) => {
+          // Taps on checkboxes and links do their own thing
+          if (!e.target.closest("label, a")) onOpen(note);
+        }}
+      >
+        <Markdown content={note.content} onToggle={(line) => onToggleItem(note, line)} />
+      </div>
 
       <div className="note-card__footer">
         <span className="note-card__date">
@@ -93,15 +117,21 @@ export default function NotesPage() {
   // Create / Edit Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editingNote, setEditingNote] = useState(null);
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [category, setCategory] = useState(NOTE_CATEGORIES[0]);
-  const [pinned, setPinned] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // Full-note reader
+  const [readerId, setReaderId] = useState(null);
+  const readerNote = notes.find((item) => item.id === readerId);
 
   // Delete Confirmation
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [reloadTick, setReloadTick] = useState(0);
+  useDataChanged(() => setReloadTick((t) => t + 1));
+
+  // Checkbox saves run one after another, so quick taps cannot overwrite each other.
+  const saveQueue = useRef(Promise.resolve());
 
   useEffect(() => {
     let active = true;
@@ -125,38 +155,35 @@ export default function NotesPage() {
     return () => {
       active = false;
     };
-  }, [search, categoryFilter, pinnedOnly, toast]);
+  }, [search, categoryFilter, pinnedOnly, reloadTick, toast]);
 
   const openCreateModal = () => {
     setEditingNote(null);
-    setTitle("");
-    setContent("");
-    setCategory(NOTE_CATEGORIES[0]);
-    setPinned(false);
     setModalOpen(true);
   };
 
   const openEditModal = (note) => {
+    setReaderId(null);
     setEditingNote(note);
-    setTitle(note.title);
-    setContent(note.content);
-    setCategory(note.category || "General");
-    setPinned(Boolean(note.pinned));
     setModalOpen(true);
   };
 
-  const handleSave = async (event) => {
-    event.preventDefault();
+  const handleToggleItem = (note, line) => {
+    const content = toggleChecklistLine(note.content, line);
+    setNotes((prev) => prev.map((item) => (item.id === note.id ? { ...item, content } : item)));
+    saveQueue.current = saveQueue.current
+      .then(() => noteService.update(note.id, { content }))
+      .catch((err) => {
+        toast.error(err.message);
+        setReloadTick((t) => t + 1);
+      });
+  };
+
+  const handleSave = async (payload) => {
     setSaving(true);
     try {
-      const payload = {
-        title: title.trim(),
-        content: content.trim(),
-        category,
-        pinned,
-      };
-
       if (editingNote) {
+        await saveQueue.current;
         const updated = await noteService.update(editingNote.id, payload);
         setNotes((prev) =>
           prev
@@ -186,7 +213,7 @@ export default function NotesPage() {
       });
       setNotes((prev) =>
         prev
-          .map((item) => (item.id === updated.id ? updated : item))
+          .map((item) => (item.id === updated.id ? { ...item, pinned: updated.pinned } : item))
           .sort((a, b) => Number(b.pinned) - Number(a.pinned))
       );
       toast.info(updated.pinned ? "Note pinned" : "Note unpinned");
@@ -339,6 +366,8 @@ export default function NotesPage() {
                   <NoteCard
                     key={note.id}
                     note={note}
+                    onOpen={(item) => setReaderId(item.id)}
+                    onToggleItem={handleToggleItem}
                     onTogglePin={handleTogglePin}
                     onEdit={openEditModal}
                     onDelete={setDeleteTarget}
@@ -360,6 +389,8 @@ export default function NotesPage() {
                   <NoteCard
                     key={note.id}
                     note={note}
+                    onOpen={(item) => setReaderId(item.id)}
+                    onToggleItem={handleToggleItem}
                     onTogglePin={handleTogglePin}
                     onEdit={openEditModal}
                     onDelete={setDeleteTarget}
@@ -371,89 +402,35 @@ export default function NotesPage() {
         </>
       )}
 
-      {/* Create / Edit Note Modal */}
+      {/* Full note */}
       <Modal
-        isOpen={modalOpen}
-        onClose={() => !saving && setModalOpen(false)}
-        title={editingNote ? "Edit Note" : "Create New Note"}
+        isOpen={Boolean(readerNote)}
+        wide
+        onClose={() => setReaderId(null)}
+        title={readerNote?.title}
+        footer={
+          <Button onClick={() => openEditModal(readerNote)}>
+            <Pencil size={15} />
+            Edit Note
+          </Button>
+        }
       >
-        <form
-          onSubmit={handleSave}
-          style={{ display: "flex", flexDirection: "column", gap: "14px" }}
-        >
-          <Input
-            label="Title"
-            placeholder="e.g. Weekend Trip Checklist"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
+        {readerNote && (
+          <Markdown
+            content={readerNote.content}
+            onToggle={(line) => handleToggleItem(readerNote, line)}
           />
-
-          <div className="field">
-            <label className="field__label" htmlFor="note-category">
-              Category
-            </label>
-            <select
-              id="note-category"
-              className="select-input"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {NOTE_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label className="field__label" htmlFor="note-content">
-              Description / Content
-            </label>
-            <textarea
-              id="note-content"
-              className="textarea-input"
-              style={{ minHeight: "140px" }}
-              placeholder="Write your note details here..."
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              required
-            />
-          </div>
-
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              fontSize: "14px",
-              fontWeight: 500,
-              cursor: "pointer",
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={pinned}
-              onChange={(e) => setPinned(e.target.checked)}
-            />
-            <span>Pin this note to the top</span>
-          </label>
-
-          <div className="modal-actions">
-            <Button
-              variant="secondary"
-              onClick={() => setModalOpen(false)}
-              disabled={saving}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" loading={saving}>
-              {editingNote ? "Save Changes" : "Create Note"}
-            </Button>
-          </div>
-        </form>
+        )}
       </Modal>
+
+      {modalOpen && (
+        <NoteFormModal
+          note={editingNote}
+          onClose={() => !saving && setModalOpen(false)}
+          onSave={handleSave}
+          saving={saving}
+        />
+      )}
 
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}

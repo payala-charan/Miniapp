@@ -299,6 +299,16 @@
 
 @media (max-width: 560px) {
   .quick-stats-grid {
-    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .quick-stat.glass-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .quick-stat .kpi-card__icon {
+    width: 36px;
+    height: 36px;
   }
 }

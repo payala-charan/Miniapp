@@ -3,6 +3,7 @@ class Expense < ApplicationRecord
 
   belongs_to :account
   belongs_to :user, optional: true
+  belongs_to :recurring_transaction, optional: true
 
   alias_attribute :title, :name
 
@@ -36,6 +37,7 @@ class Expense < ApplicationRecord
       account_id: account_id,
       user_id: user_id,
       created_by: user&.name,
+      recurring: recurring_on.present?,
       created_at: created_at,
       updated_at: updated_at
     }

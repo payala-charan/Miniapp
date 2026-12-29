@@ -50,7 +50,7 @@ module Api
     end
 
     def note_params
-      params.require(:note).permit(:title, :content, :category, :pinned)
+      params.require(:note).permit(:title, :content, :category, :pinned, :color)
     end
   end
 end
