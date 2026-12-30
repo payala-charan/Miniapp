@@ -37,7 +37,7 @@ export default function AuthPage() {
           throw new Error("Passwords do not match");
         }
         await register({ name, email, password, passwordConfirmation });
-        toast.success("Account created! Welcome to Personal Tracker.");
+        toast.success("Account created! Welcome to Trackit.");
       } else {
         await login({ email, password });
         toast.success("Welcome back!");
@@ -75,9 +75,9 @@ export default function AuthPage() {
         <GlassCard variant="strong" className="auth-card animate-fade-in">
           <div className="auth-header">
             <Link to="/" className="auth-logo" aria-label="Back to home">
-              PT
+              T
             </Link>
-            <h1 className="auth-title">Personal Tracker</h1>
+            <h1 className="auth-title">Trackit</h1>
             <p className="auth-subtitle">
               Finances, documents, notes & habits in one glass workspace
             </p>

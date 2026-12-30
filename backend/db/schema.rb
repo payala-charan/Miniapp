@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_140000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_30_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -128,6 +128,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_140000) do
     t.index ["user_id"], name: "index_habit_completions_on_user_id"
   end
 
+  create_table "habit_push_deliveries", force: :cascade do |t|
+    t.bigint "habit_id", null: false
+    t.date "delivered_on", null: false
+    t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.index ["habit_id", "delivered_on"], name: "index_habit_push_deliveries_on_habit_id_and_delivered_on", unique: true
+  end
+
   create_table "habits", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "name", null: false
@@ -153,6 +160,19 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_140000) do
     t.index ["user_id", "category"], name: "index_notes_on_user_id_and_category"
     t.index ["user_id", "pinned", "updated_at"], name: "index_notes_on_user_id_and_pinned_and_updated_at"
     t.index ["user_id"], name: "index_notes_on_user_id"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "endpoint", null: false
+    t.text "p256dh", null: false
+    t.string "auth", null: false
+    t.string "user_agent"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "recurring_transactions", force: :cascade do |t|
@@ -199,8 +219,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_140000) do
   add_foreign_key "expenses", "users"
   add_foreign_key "habit_completions", "habits"
   add_foreign_key "habit_completions", "users"
+  add_foreign_key "habit_push_deliveries", "habits", on_delete: :cascade
   add_foreign_key "habits", "users"
   add_foreign_key "notes", "users"
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "recurring_transactions", "accounts"
   add_foreign_key "recurring_transactions", "users"
 end

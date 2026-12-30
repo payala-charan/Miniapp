@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import InstallButton from "../pwa/InstallButton";
 import { NAV_SECTIONS } from "./navConfig";
 import "./Layout.css";
 
@@ -56,9 +57,9 @@ export default function MobileNav({ drawerOpen, onCloseDrawer }) {
           <aside className="mobile-drawer" aria-label="Mobile menu">
             <div className="sidebar__brand">
               <div className="sidebar__brand-info">
-                <div className="sidebar__logo">PT</div>
+                <div className="sidebar__logo">T</div>
                 <div>
-                  <div className="sidebar__title">Personal Tracker</div>
+                  <div className="sidebar__title">Trackit</div>
                   <div className="sidebar__subtitle">Life & Finance OS</div>
                 </div>
               </div>
@@ -102,6 +103,7 @@ export default function MobileNav({ drawerOpen, onCloseDrawer }) {
             </nav>
 
             <div className="sidebar__footer">
+              <InstallButton className="install-drawer" />
               <button
                 type="button"
                 className="sidebar__link"

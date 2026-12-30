@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   # a 404 RoutingError when someone (or a health check) visits "/".
   root to: ->(_env) {
     [ 200, { "content-type" => "application/json" },
-      [ { status: "ok", app: "Personal Tracker API" }.to_json ] ]
+      [ { status: "ok", app: "Trackit API" }.to_json ] ]
   }
 
   namespace :api do
@@ -17,6 +17,13 @@ Rails.application.routes.draw do
     get "dashboard", to: "dashboard#show"
     get "reminders", to: "reminders#show"
     get "search", to: "search#show"
+
+    get "push/vapid-public-key", to: "push#vapid_public_key"
+    post "push/subscriptions", to: "push#subscribe"
+    delete "push/subscriptions", to: "push#unsubscribe"
+    post "push/test", to: "push#test"
+    post "push/send-due-reminders", to: "push#send_due_reminders"
+
     get "analytics/expenses", to: "analytics#expenses"
     get "analytics/compare", to: "analytics#compare"
 

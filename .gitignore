@@ -20,6 +20,7 @@ backend/storage/*
 !backend/storage/.keep
 backend/config/master.key
 backend/.env*
+!backend/.env.example
 
 # Misc
 *.sw?
