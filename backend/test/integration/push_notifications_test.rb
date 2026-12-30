@@ -6,11 +6,12 @@ class PushNotificationsTest < ActionDispatch::IntegrationTest
   include ActiveSupport::Testing::TimeHelpers
 
   VAPID_KEYS = %w[VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT].freeze
+  ENV_KEYS = [*VAPID_KEYS, "CRON_SECRET"].freeze
   PushResponse = Struct.new(:body, :code)
 
   setup do
-    @saved_env = VAPID_KEYS.index_with { |key| ENV[key] }
-    VAPID_KEYS.each { |key| ENV.delete(key) }
+    @saved_env = ENV_KEYS.index_with { |key| ENV[key] }
+    ENV_KEYS.each { |key| ENV.delete(key) }
   end
 
   teardown do
@@ -249,5 +250,38 @@ class PushNotificationsTest < ActionDispatch::IntegrationTest
     pushes = capture_pushes { output, = capture_io { task.invoke } }
     assert_match(/sent to 2 user/, output)
     assert_equal [endpoint("Leela"), endpoint("Mira")], pushes.map { |push| push[:endpoint] }.sort
+  end
+
+  test "the scheduler endpoint needs its secret and sends each reminder once" do
+    path = "/api/push/send-due-reminders"
+    cron = { "Authorization" => "Bearer cron-secret" }
+    travel_to Time.zone.local(2027, 1, 4, 17, 55)
+    headers, user = register("Nila")
+    subscribe(headers)
+    add_habit(user, "Walk", "18:00")
+
+    post path, headers: { "Authorization" => "Bearer " }
+    assert_response :service_unavailable, "an unset secret must never let anyone in"
+
+    ENV["CRON_SECRET"] = "cron-secret"
+    post path, headers: cron
+    assert_response :service_unavailable, "push keys are still missing"
+
+    configure_vapid
+    pushes = capture_pushes do
+      [{}, { "Authorization" => "Bearer wrong" }, headers].each do |bad|
+        post path, headers: bad
+        assert_response :unauthorized
+      end
+
+      counts = [[17, 55], [18, 0], [18, 5]].map do |hour, minute|
+        travel_to Time.zone.local(2027, 1, 4, hour, minute)
+        post path, headers: cron
+        assert_response :ok
+        json["users_notified"]
+      end
+      assert_equal [0, 1, 0], counts
+    end
+    assert_equal 1, pushes.size
   end
 end

@@ -22,6 +22,7 @@ Rails.application.routes.draw do
     post "push/subscriptions", to: "push#subscribe"
     delete "push/subscriptions", to: "push#unsubscribe"
     post "push/test", to: "push#test"
+    post "push/send-due-reminders", to: "push#send_due_reminders"
 
     get "analytics/expenses", to: "analytics#expenses"
     get "analytics/compare", to: "analytics#compare"

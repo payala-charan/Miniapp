@@ -1,7 +1,8 @@
 module Api
   class PushController < ApplicationController
-    before_action :authenticate_user!
-    before_action :require_push_config, only: %i[vapid_public_key test]
+    before_action :authenticate_user!, except: :send_due_reminders
+    before_action :authenticate_scheduler!, only: :send_due_reminders
+    before_action :require_push_config, only: %i[vapid_public_key test send_due_reminders]
 
     def vapid_public_key
       render json: { public_key: PushSender.public_key }, status: :ok
@@ -46,7 +47,23 @@ module Api
       end
     end
 
+    # Called every few minutes by an external scheduler (cron-job.org).
+    def send_due_reminders
+      render json: { users_notified: HabitPushNotifier.notify_all }, status: :ok
+    end
+
     private
+
+    # The scheduler is not a user, so it proves itself with a shared secret.
+    def authenticate_scheduler!
+      secret = ENV["CRON_SECRET"]
+      return render json: { error: "CRON_SECRET is not configured." }, status: :service_unavailable if secret.blank?
+
+      given = request.headers["Authorization"].to_s.delete_prefix("Bearer ")
+      return if ActiveSupport::SecurityUtils.secure_compare(given, secret)
+
+      render json: { error: "Unauthorized" }, status: :unauthorized
+    end
 
     def require_push_config
       return if PushSender.configured?
