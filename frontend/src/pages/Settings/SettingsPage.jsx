@@ -2,8 +2,10 @@ import { Moon, Sun, User, Wallet } from "lucide-react";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import GlassCard from "../../components/common/GlassCard";
+import InstallButton from "../../components/pwa/InstallButton";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
+import NotificationsCard from "./NotificationsCard";
 
 export default function SettingsPage() {
   const { user, accounts } = useAuth();
@@ -11,11 +13,14 @@ export default function SettingsPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "820px" }}>
-      <div>
-        <h1 style={{ fontSize: "24px", fontWeight: 800 }}>Settings</h1>
-        <p style={{ color: "var(--text-muted)", fontSize: "14px", marginTop: "4px" }}>
-          Manage appearance, profile details, and connected accounts.
-        </p>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
+        <div>
+          <h1 style={{ fontSize: "24px", fontWeight: 800 }}>Settings</h1>
+          <p style={{ color: "var(--text-muted)", fontSize: "14px", marginTop: "4px" }}>
+            Manage appearance, notifications, profile details, and connected accounts.
+          </p>
+        </div>
+        <InstallButton />
       </div>
 
       <GlassCard>
@@ -46,6 +51,8 @@ export default function SettingsPage() {
           </div>
         </div>
       </GlassCard>
+
+      <NotificationsCard />
 
       <GlassCard>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>

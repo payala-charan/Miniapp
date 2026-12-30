@@ -16,11 +16,11 @@ export default function Sidebar({ collapsed, onToggleCollapse }) {
       <div className="sidebar__brand">
         <div className="sidebar__brand-info">
           <div className="sidebar__logo" aria-hidden="true">
-            PT
+            T
           </div>
           {!collapsed && (
             <div>
-              <div className="sidebar__title">Personal Tracker</div>
+              <div className="sidebar__title">Trackit</div>
               <div className="sidebar__subtitle">Life & Finance OS</div>
             </div>
           )}

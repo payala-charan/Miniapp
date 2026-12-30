@@ -1,6 +1,7 @@
 class Habit < ApplicationRecord
   belongs_to :user
   has_many :habit_completions, dependent: :destroy
+  has_many :habit_push_deliveries, dependent: :delete_all
 
   validates :name, presence: true, length: { maximum: 120 }
   validates :reminder_time, format: { with: /\A([01]\d|2[0-3]):[0-5]\d\z/ }, allow_blank: true

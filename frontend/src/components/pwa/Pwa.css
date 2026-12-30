@@ -1,0 +1,66 @@
+.update-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1100;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  /* Solid backing keeps text readable over the page */
+  background: linear-gradient(var(--glass-bg-strong), var(--glass-bg-strong)), var(--bg-canvas);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+
+.update-prompt__text {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.install-steps {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.install-note {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.install-drawer {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  /* The phone top bar has no room, so the button moves to the menu drawer. */
+  .install-topbar {
+    display: none;
+  }
+
+  .install-drawer {
+    display: inline-flex;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .update-prompt {
+    /* Clears the bottom nav and the floating + button */
+    bottom: calc(158px + env(safe-area-inset-bottom));
+  }
+}

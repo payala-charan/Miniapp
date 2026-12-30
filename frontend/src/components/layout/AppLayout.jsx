@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { usePushSession } from "../../hooks/usePushSession";
 import MobileNav from "./MobileNav";
 import QuickActions from "./QuickActions";
 import Sidebar from "./Sidebar";
@@ -12,6 +13,7 @@ export default function AppLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [palette, setPalette] = useState(null);
+  usePushSession();
 
   return (
     <>

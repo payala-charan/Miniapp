@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { WifiOff } from "lucide-react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -6,8 +7,11 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
+import Button from "./components/common/Button";
+import EmptyState from "./components/common/EmptyState";
 import ToastContainer from "./components/common/ToastContainer";
 import AppLayout from "./components/layout/AppLayout";
+import UpdatePrompt from "./components/pwa/UpdatePrompt";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
@@ -41,8 +45,26 @@ function PageLoader() {
   );
 }
 
+// The app shell opens without a connection, but the data always comes live.
+function OfflineNotice() {
+  useEffect(() => {
+    const reload = () => window.location.reload();
+    window.addEventListener("online", reload);
+    return () => window.removeEventListener("online", reload);
+  }, []);
+
+  return (
+    <EmptyState
+      icon={<WifiOff size={28} />}
+      title="Can't reach Trackit"
+      description="You're still signed in. Check your connection, then try again."
+      action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+    />
+  );
+}
+
 function ProtectedRoute({ children }) {
-  const { isAuthenticated, initializing } = useAuth();
+  const { isAuthenticated, initializing, unreachable } = useAuth();
   const { pathname } = useLocation();
 
   if (initializing) {
@@ -50,6 +72,7 @@ function ProtectedRoute({ children }) {
   }
 
   if (isAuthenticated) return children;
+  if (unreachable) return <OfflineNotice />;
 
   // Signed-out visitors see the landing page at "/"; other pages ask them to log in
   return pathname === "/" ? <LandingPage /> : <Navigate to="/auth" replace />;
@@ -99,6 +122,7 @@ export default function App() {
             </Suspense>
           </BrowserRouter>
           <ToastContainer />
+          <UpdatePrompt />
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>

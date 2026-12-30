@@ -6,6 +6,7 @@ import {
 } from "../services/api";
 import { accountService } from "../services/accountService";
 import { authService } from "../services/authService";
+import { pushService } from "../services/pushService";
 import { AuthContext } from "./contexts";
 
 export function AuthProvider({ children }) {
@@ -15,6 +16,8 @@ export function AuthProvider({ children }) {
   const [initializing, setInitializing] = useState(() =>
     Boolean(getStoredToken())
   );
+
+  const [unreachable, setUnreachable] = useState(false);
 
   const applySession = useCallback((payload) => {
     setUser(payload.user);
@@ -46,12 +49,10 @@ export function AuthProvider({ children }) {
       .then((data) => {
         if (active) applySession(data);
       })
-      .catch(() => {
-        if (active) {
-          clearStoredToken();
-          setUser(null);
-          setAccounts([]);
-        }
+      .catch((err) => {
+        // Offline or server trouble must not sign anyone out. The API client
+        // has already cleared the token if the server rejected it.
+        if (active) setUnreachable(err.status !== 401);
       })
       .finally(() => {
         if (active) setInitializing(false);
@@ -91,6 +92,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    pushService.disable().catch(() => {});
     clearStoredToken();
     setUser(null);
     setAccounts([]);
@@ -107,6 +109,7 @@ export function AuthProvider({ children }) {
         refreshAccounts,
         isAuthenticated: Boolean(user),
         initializing,
+        unreachable,
         login,
         register,
         logout,

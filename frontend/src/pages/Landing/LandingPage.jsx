@@ -27,9 +27,9 @@ export default function LandingPage() {
       </div>
 
       <header className="landing-nav">
-        <Link to="/" className="landing-nav__brand" aria-label="Personal Tracker home">
-          <span className="landing-nav__logo">PT</span>
-          <span className="landing-nav__name">Personal Tracker</span>
+        <Link to="/" className="landing-nav__brand" aria-label="Trackit home">
+          <span className="landing-nav__logo">T</span>
+          <span className="landing-nav__name">Trackit</span>
         </Link>
         <nav className="landing-nav__actions" aria-label="Account">
           <button
@@ -56,7 +56,7 @@ export default function LandingPage() {
               Your money, habits and notes, <em>all in one place.</em>
             </h1>
             <p>
-              Personal Tracker keeps your spending, routines, documents and
+              Trackit keeps your spending, routines, documents and
               ideas together, so you always know where things stand.
             </p>
             <div className="landing-hero__actions">

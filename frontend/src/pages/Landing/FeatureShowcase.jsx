@@ -149,7 +149,7 @@ export default function FeatureShowcase() {
     <>
       <section className="landing-section" id="features">
         <div className="landing-section__head">
-          <h2>Everything inside Personal Tracker</h2>
+          <h2>Everything inside Trackit</h2>
           <p>
             Four deeply integrated modules designed to replace scattered
             spreadsheets, sticky notes, and folders.

@@ -17,12 +17,16 @@ function readReminded(today) {
   }
 }
 
-function showBrowserNotification(title, body) {
+async function showBrowserNotification(title, body) {
   try {
     if (window.Notification?.permission !== "granted") return;
-    new Notification(title, { body, icon: "/favicon.svg", tag: "habit-reminder" });
+    // The tag matches the server's push, so the two replace each other instead of stacking.
+    const options = { body, icon: "/pwa-192x192.png", tag: "habit-reminder", data: { url: "/habits" } };
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration?.active) await registration.showNotification(title, options);
+    else new Notification(title, options);
   } catch {
-    // Android browsers block page notifications; the in-app toast still shows.
+    // Android browsers block page notifications without a service worker; the toast still shows.
   }
 }
 

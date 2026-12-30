@@ -2,6 +2,7 @@ import { LogOut, Menu, Moon, Search, Sun } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
 import { getInitials } from "../../utils/formatters";
+import InstallButton from "../pwa/InstallButton";
 import GemstonePicker from "./GemstonePicker";
 import RemindersBell from "./RemindersBell";
 import "./Layout.css";
@@ -37,6 +38,7 @@ export default function TopBar({ onOpenMobileDrawer, onOpenSearch }) {
       </div>
 
       <div className="topbar__actions">
+        <InstallButton className="install-topbar" />
         <GemstonePicker />
 
         <div className="theme-pill" role="group" aria-label="Theme switcher">

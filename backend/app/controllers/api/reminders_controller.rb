@@ -26,12 +26,9 @@ module Api
     private
 
     def pending_habits(today)
-      scheduled = current_user.habits.select { |habit| habit.scheduled_on?(today) }
-      done = current_user.habit_completions.where(completed_on: today).pluck(:habit_id).to_set
-
-      scheduled.reject { |habit| done.include?(habit.id) }
-               .sort_by { |habit| habit.reminder_time.presence || "99:99" }
-               .map { |habit| { id: habit.id, name: habit.name, reminder_time: habit.reminder_time.presence, color: habit.color } }
+      current_user.pending_habits(today).map do |habit|
+        { id: habit.id, name: habit.name, reminder_time: habit.reminder_time.presence, color: habit.color }
+      end
     end
 
     def upcoming_payments(account, today)
