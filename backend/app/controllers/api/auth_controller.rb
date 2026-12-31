@@ -8,6 +8,7 @@ module Api
       user = User.new(register_params)
 
       if user.save
+        send_welcome_email(user)
         token = JsonWebToken.encode(user_id: user.id)
         render json: auth_payload(user, token), status: :created
       else
@@ -29,6 +30,7 @@ module Api
     # The parameter is called id_token so that the log filter for "token" hides it.
     def google
       user = GoogleSignIn.call(GoogleIdToken.verify(params.require(:id_token)))
+      send_welcome_email(user) if user.previously_new_record?
       render_google_session(user, status: user.previously_new_record? ? :created : :ok)
     rescue ActiveRecord::ActiveRecordError => e
       render_google_database_error(e)
@@ -62,6 +64,13 @@ module Api
       GoogleSignIn::WrongPassword => [ :unauthorized, "invalid_password", "Incorrect password" ]
     }.freeze
     private_constant :GOOGLE_ERRORS
+
+    # The user is already saved, so a queue problem must not fail the request.
+    def send_welcome_email(user)
+      WelcomeEmailJob.perform_later(user)
+    rescue StandardError => e
+      Rails.logger.error("[welcome email] could not be queued for user #{user.id}: #{e.class}")
+    end
 
     def render_google_session(user, status:)
       Rails.logger.info("Google sign-in succeeded for user #{user.id}")
