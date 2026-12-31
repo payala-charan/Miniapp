@@ -12,6 +12,8 @@ Rails.application.routes.draw do
   namespace :api do
     post "auth/register", to: "auth#register"
     post "auth/login", to: "auth#login"
+    post "auth/google", to: "auth#google"
+    post "auth/google/link", to: "auth#google_link"
     get "auth/me", to: "auth#me"
 
     get "dashboard", to: "dashboard#show"

@@ -22,5 +22,8 @@ backend/config/master.key
 backend/.env*
 !backend/.env.example
 
+# OAuth client files downloaded from Google Cloud
+client_secret*.json
+
 # Misc
 *.sw?

@@ -21,6 +21,19 @@ export const authService = {
     return data;
   },
 
+  async google(idToken) {
+    const { data } = await api.post("/auth/google", { id_token: idToken });
+    return data;
+  },
+
+  async linkGoogle({ idToken, password }) {
+    const { data } = await api.post("/auth/google/link", {
+      id_token: idToken,
+      password,
+    });
+    return data;
+  },
+
   async me() {
     const { data } = await api.get("/auth/me");
     return data;

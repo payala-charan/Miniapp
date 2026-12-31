@@ -97,3 +97,44 @@
   font-size: 13px;
   font-weight: 500;
 }
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--glass-border-subtle);
+}
+
+.auth-google {
+  min-height: 44px;
+}
+
+.auth-google__button {
+  display: flex;
+  justify-content: center;
+  color-scheme: light; /* Stops a white box around Google's button in dark mode */
+}
+
+.auth-google__button[inert] {
+  opacity: 0.6;
+}
+
+.auth-google__button--hidden {
+  display: none;
+}
+
+.auth-link-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}

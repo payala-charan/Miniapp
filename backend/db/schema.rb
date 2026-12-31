@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_30_100000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_31_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -203,7 +203,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_30_100000) do
     t.string "currency", default: "INR", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "google_uid"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
   end
 
   add_foreign_key "account_memberships", "accounts"

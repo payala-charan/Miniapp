@@ -14,3 +14,5 @@ services:
         sync: false
       - key: SECRET_KEY_BASE
         generateValue: true
+      - key: GOOGLE_CLIENT_ID # OAuth client ID from Google Cloud, same as Vercel's VITE_GOOGLE_CLIENT_ID
+        sync: false
