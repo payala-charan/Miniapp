@@ -8,6 +8,8 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
+  // Google's sign-in button needs this to recognise http://localhost
+  server: { headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' } },
   plugins: [
     react(),
     VitePWA({

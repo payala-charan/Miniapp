@@ -91,6 +91,20 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const loginWithGoogle = async (idToken) => {
+    const data = await authService.google(idToken);
+    setStoredToken(data.token);
+    applySession(data);
+    return data;
+  };
+
+  const linkGoogle = async (details) => {
+    const data = await authService.linkGoogle(details);
+    setStoredToken(data.token);
+    applySession(data);
+    return data;
+  };
+
   const logout = () => {
     pushService.disable().catch(() => {});
     clearStoredToken();
@@ -112,6 +126,8 @@ export function AuthProvider({ children }) {
         unreachable,
         login,
         register,
+        loginWithGoogle,
+        linkGoogle,
         logout,
       }}
     >
